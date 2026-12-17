@@ -1,6 +1,8 @@
 // All names, entries, and conversations in this file are made up for demo purposes.
 // Dates are generated relative to today so the demo always looks current.
 
+import { localDate } from "./format";
+
 function mulberry32(seed) {
   let a = seed;
   return function () {
@@ -12,7 +14,7 @@ function mulberry32(seed) {
 }
 
 function dateDaysAgo(n) {
-  return new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+  return localDate(new Date(Date.now() - n * 86400000));
 }
 
 function hhmm(totalMinutes) {
@@ -191,6 +193,21 @@ const SEED_ADVICE = [
   }
 ];
 
+// Made-up doctors and visits. 555-01xx numbers are reserved for fiction.
+const CONTACTS = [
+  { id: "demo-doc-1", name: "Dr. Elena Rivera", specialty: "Primary care", office: "Sample Family Medicine", phone: "(555) 555-0114", address: "100 Example Street, Suite 2", notes: "Nurse line is open after hours." },
+  { id: "demo-doc-2", name: "Dr. Marcus Bell", specialty: "Neurology", office: "Sample Neurology Group", phone: "(555) 555-0137", address: "250 Placeholder Avenue", notes: "Bring the symptom summary." },
+  { id: "demo-doc-3", name: "Jordan Lee, PT", specialty: "Physical therapy", office: "Sample Therapy Center", phone: "(555) 555-0162", address: "18 Demo Lane", notes: "" }
+];
+
+function buildAppointments() {
+  return [
+    { id: "demo-appt-1", contactId: "demo-doc-3", type: "Balance and walking session", date: dateDaysAgo(-4), time: "10:30", notes: "Wear sturdy shoes." },
+    { id: "demo-appt-2", contactId: "demo-doc-2", type: "Follow-up visit", date: dateDaysAgo(-12), time: "14:00", notes: "Ask about the restless evenings." },
+    { id: "demo-appt-3", contactId: "demo-doc-1", type: "Annual checkup", date: dateDaysAgo(20), time: "09:15", notes: "Lab work done." }
+  ];
+}
+
 export function buildSeed() {
   const meds = buildMeds();
   return {
@@ -199,7 +216,9 @@ export function buildSeed() {
     "symptom-entries": buildSymptoms(),
     "advice-messages": SEED_ADVICE,
     medications: meds,
-    "med-log": buildMedLog(meds)
+    "med-log": buildMedLog(meds),
+    contacts: CONTACTS.map((c) => ({ ...c })),
+    appointments: buildAppointments()
   };
 }
 
@@ -207,7 +226,7 @@ const REPLIES = [
   {
     test: /sleep|night|awake|3am|2am|bed/i,
     text:
-      "Broken nights wear everyone down, and it's very common with dementia.\n\nA few ideas to try: keep the same bedtime routine every night, get him some daylight and a walk in the morning, and cut back on naps after lunch. A small night light in the hall and bathroom can help if he wakes up disoriented.\n\nIf he gets up, try gently walking him back to bed rather than arguing about the time.\n\nSince this is affecting you too, it's worth bringing up with his doctor. There may be things to adjust, and I'd rather you not just push through it alone."
+      "Broken nights wear everyone down, and they're a very common part of caregiving.\n\nA few ideas to try: keep the same bedtime routine every night, get him some daylight and a walk in the morning, and cut back on naps after lunch. A small night light in the hall and bathroom can help if he wakes up unsure where he is.\n\nIf he gets up, try gently walking him back to bed rather than arguing about the time.\n\nSince this is affecting you too, it's worth bringing up with his doctor. There may be things to adjust, and I'd rather you not just push through it alone."
   },
   {
     test: /eat|food|appetite|dinner|lunch|meal/i,
@@ -227,7 +246,7 @@ const REPLIES = [
 ];
 
 const FALLBACK =
-  "Thank you for telling me about that. It sounds like a lot to carry.\n\nIn general, it helps to keep routines steady, keep things calm and simple, and respond to the feeling behind what he's saying rather than the facts. Logging it in Symptoms will also help you and his doctor spot patterns over time.\n\nIf you tell me a bit more about when it happens and what usually comes right before, I can offer more specific ideas.";
+  "Thank you for telling me about that. It sounds like a lot to carry.\n\nIn general, it helps to keep routines steady, keep things calm and simple, and respond to the feeling behind what's being said. Logging it in Symptoms will also help you and his doctor spot patterns over time.\n\nIf you tell me a bit more about when it happens and what usually comes right before, I can offer more specific ideas.";
 
 export function demoReply(question) {
   const match = REPLIES.find((r) => r.test.test(question));

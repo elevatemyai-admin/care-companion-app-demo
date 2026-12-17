@@ -8,6 +8,12 @@ A demo version of Care Companion that uses made-up sample data.
 - The Ask chat uses pre-written answers, so it never uses AI credits.
 - Sample dates are generated from today's date, so the demo always looks current.
 
+## Sample screens
+
+- "View as" switches between Caregiver and Helper. It only shows the idea. It is not a login and not real security.
+- Sharing sends no invites and gives nobody access.
+- Contacts, doctors and appointments are made up.
+
 ## Deploy
 
 1. Create a new GitHub repository and add these files.
