@@ -229,6 +229,9 @@ function DemoBanner() {
       <div style={{ fontWeight: 500, marginTop: 4, lineHeight: 1.45 }}>
         In the full version, Vent is genuinely private to the caregiver. Downloading or installing this only gets you the demo.
       </div>
+      <div style={{ fontWeight: 500, marginTop: 4, lineHeight: 1.45 }}>
+        Tried it? <a href="https://link.elevatemy.ai/widget/form/gexXlhP8W7TqXkysX1Yo" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline", fontWeight: 700 }}>Share your feedback here</a>. It takes about two minutes.
+      </div>
     </div>
   );
 }
