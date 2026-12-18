@@ -225,7 +225,10 @@ function DemoBanner() {
       background: "var(--plum-dim)", color: "var(--plum)", borderRadius: 10,
       padding: "8px 12px", fontSize: 13, fontWeight: 600, marginBottom: 16, textAlign: "center"
     }}>
-      Demo with sample data. Nothing is saved and nothing here is real.
+      <div>Demo with sample data. Nothing is saved and nothing here is real.</div>
+      <div style={{ fontWeight: 500, marginTop: 4, lineHeight: 1.45 }}>
+        In the full version, Vent is genuinely private to the caregiver. Downloading or installing this only gets you the demo.
+      </div>
     </div>
   );
 }
@@ -243,16 +246,18 @@ function ViewSwitch({ viewAs, switchView }) {
       </div>
       {viewAs === "helper" && (
         <p style={{ fontSize: 13, color: "var(--muted)", textAlign: "center", margin: "8px 0 0" }}>
-          Sample of what a helper would see. Symptoms and medications are view only, and Vent is never shown.
+          Sample of what a helper would see. Symptoms and medications are view only, and Vent is never shown, not as a tile, an entry, or in Reports.
         </p>
       )}
     </div>
   );
 }
 
-function Shell(props) {
-  const { tab, setTab, viewAs, switchView } = props;
+function Shell(allProps) {
+  const { tab, setTab, viewAs, switchView } = allProps;
   const isHelper = viewAs === "helper";
+  // Helpers never receive Vent data at all, so nothing downstream can draw it.
+  const props = isHelper ? { ...allProps, ventEntries: [], setVentEntries: () => {} } : allProps;
   const isMobile = useIsMobile();
   const caregiverNav = [
     { id: "today", label: "Today", icon: Home },
@@ -361,7 +366,7 @@ function Shell(props) {
   );
 }
 
-function Today({ setTab, profile, ventEntries, symptomEntries, reminder }) {
+function Today({ setTab, profile, ventEntries, symptomEntries, reminder, viewAs }) {
   const last7 = useMemo(() => {
     const cutoff = Date.now() - 7 * 86400000;
     return symptomEntries.filter(e => new Date(e.date).getTime() >= cutoff);
@@ -394,7 +399,9 @@ function Today({ setTab, profile, ventEntries, symptomEntries, reminder }) {
         </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <QuickAction icon={NotebookPen} label="Get something off your chest" sub="Private, always." color="brick" onClick={() => setTab("vent")} />
+        {viewAs !== "helper" && (
+          <QuickAction icon={NotebookPen} label="Get something off your chest" sub="Private, always. (This is the demo. In the full version only the caregiver can see Vent.)" color="brick" onClick={() => setTab("vent")} />
+        )}
         <QuickAction icon={Activity} label="Log a symptom" sub="Takes under a minute." color="sage" onClick={() => setTab("symptoms")} />
         <QuickAction icon={Pill} label="Check off today's medications" sub="See what's due and what's done." color="sage" onClick={() => setTab("meds")} />
         <QuickAction icon={MessageCircleHeart} label="Ask for a thought or two" sub="Not a substitute for a doctor, but a place to start." color="plum" onClick={() => setTab("advice")} />
@@ -452,6 +459,9 @@ function Vent({ ventEntries, setVentEntries, profile }) {
       </div>
       <p style={{ color: "var(--muted)", marginTop: 0, marginBottom: 20 }}>
         Only you see this. Not family, not helpers, not doctors. Take a breath first, if you want one.
+      </p>
+      <p style={{ color: "var(--muted)", fontSize: 13, marginTop: -10, marginBottom: 20 }}>
+        Private, always. This is the demo, so sample entries are shown here. In the full version, Vent is genuinely private to the caregiver.
       </p>
       <div className="cc-card" style={{ marginBottom: 20 }}>
         <div className="cc-label">How are you, really</div>
