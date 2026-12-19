@@ -137,7 +137,7 @@ export default function Contacts({ contacts, setContacts, appointments, setAppoi
       </p>
       {questions.map((q) => (
         <div key={q.id} className="cc-card" style={{ marginBottom: 8, display: "flex", alignItems: "center", gap: 12 }}>
-          <input type="checkbox" checked={!!q.asked} onChange={() => toggleAsked(q.id)} aria-label={`Asked: ${q.text}`} style={{ width: 20, height: 20, flexShrink: 0 }} />
+          <input type="checkbox" checked={!!q.asked} onChange={() => toggleAsked(q.id)} aria-label={`Asked: ${q.text}`} style={{ width: 20, height: 20, flexShrink: 0, accentColor: "#5b7355" }} />
           <div style={{ flex: 1, textDecoration: q.asked ? "line-through" : "none", color: q.asked ? "var(--muted)" : "inherit" }}>{q.text}</div>
           <button className="cc-btn cc-btn-ghost" onClick={() => removeQuestion(q.id)}>Remove</button>
         </div>
