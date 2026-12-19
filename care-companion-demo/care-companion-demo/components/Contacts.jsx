@@ -13,9 +13,28 @@ const PERSON_FIELDS = [
   ["notes", "Notes", "e.g. Ask for the nurse line after hours"]
 ];
 
-export default function Contacts({ contacts, setContacts, appointments, setAppointments }) {
+export default function Contacts({ contacts, setContacts, appointments, setAppointments, questions = [], setQuestions = () => {} }) {
   const [person, setPerson] = useState(null); // the doctor being added or edited
   const [visit, setVisit] = useState(null); // the appointment being added or edited
+  const [draft, setDraft] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  async function saveQuestions(next) {
+    setQuestions(next);
+    await saveKey("questions", next);
+  }
+  async function addQuestion() {
+    const text = draft.trim();
+    if (!text) return;
+    setDraft("");
+    await saveQuestions([...questions, { id: uid(), text, asked: false }]);
+  }
+  const toggleAsked = (id) => saveQuestions(questions.map((q) => (q.id === id ? { ...q, asked: !q.asked } : q)));
+  const removeQuestion = (id) => saveQuestions(questions.filter((q) => q.id !== id));
+  async function copyQuestions() {
+    const open = questions.filter((q) => !q.asked).map((q, i) => `${i + 1}. ${q.text}`).join("\n");
+    try { await navigator.clipboard.writeText(`Questions for the doctor\n${open}`); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch (e) { /* ignore */ }
+  }
 
   async function store(list, setList, key, item) {
     const next = item.id ? list.map((x) => (x.id === item.id ? item : x)) : [...list, { ...item, id: uid() }];
@@ -99,7 +118,7 @@ export default function Contacts({ contacts, setContacts, appointments, setAppoi
     <div>
       <h1 className="cc-display" style={{ fontSize: 24, marginBottom: 4 }}>Contacts</h1>
       <p style={{ color: "var(--muted)", marginTop: 0, marginBottom: 20 }}>
-        Doctors and appointments in one place, so nobody has to hunt for a number. Everyone here is made up.
+        Doctors, appointments, and your questions for the doctor in one place, so nobody has to hunt for a number. Everyone here is made up.
       </p>
 
       <div className="cc-label">Coming up</div>
@@ -111,6 +130,28 @@ export default function Contacts({ contacts, setContacts, appointments, setAppoi
           Add an appointment
         </button>
       )}
+
+      <div className="cc-label">Questions for the doctor</div>
+      <p style={{ color: "var(--muted)", marginTop: 0, marginBottom: 12, fontSize: 14 }}>
+        Jot them down the moment you think of them, so they are not lost in the waiting room. Check one off once it has been asked.
+      </p>
+      {questions.map((q) => (
+        <div key={q.id} className="cc-card" style={{ marginBottom: 8, display: "flex", alignItems: "center", gap: 12 }}>
+          <input type="checkbox" checked={!!q.asked} onChange={() => toggleAsked(q.id)} aria-label={`Asked: ${q.text}`} style={{ width: 20, height: 20, flexShrink: 0 }} />
+          <div style={{ flex: 1, textDecoration: q.asked ? "line-through" : "none", color: q.asked ? "var(--muted)" : "inherit" }}>{q.text}</div>
+          <button className="cc-btn cc-btn-ghost" onClick={() => removeQuestion(q.id)}>Remove</button>
+        </div>
+      ))}
+      {questions.length === 0 && <p style={{ color: "var(--muted)" }}>No questions yet.</p>}
+      <div style={{ display: "flex", gap: 10, marginBottom: 10 }}>
+        <input className="cc-input" style={{ flex: 1 }} value={draft} maxLength={300} placeholder="e.g. What should we watch for before the next visit?"
+          onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") addQuestion(); }} />
+        <button className="cc-btn cc-btn-primary" disabled={!draft.trim()} onClick={addQuestion}>Add</button>
+      </div>
+      {questions.some((q) => !q.asked) && (
+        <button className="cc-btn cc-btn-ghost" style={{ marginBottom: 24 }} onClick={copyQuestions}>{copied ? "Copied" : "Copy the list to bring along"}</button>
+      )}
+      {!questions.some((q) => !q.asked) && <div style={{ marginBottom: 24 }} />}
 
       <div className="cc-label">Doctors and care team</div>
       {contacts.map((c) => (person && person.id === c.id ? <React.Fragment key={c.id}>{personForm()}</React.Fragment> : (
