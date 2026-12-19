@@ -218,7 +218,12 @@ export function buildSeed() {
     medications: meds,
     "med-log": buildMedLog(meds),
     contacts: CONTACTS.map((c) => ({ ...c })),
-    appointments: buildAppointments()
+    appointments: buildAppointments(),
+    questions: [
+      { id: "demo-q-1", text: "What should we keep an eye on between now and the next visit?", asked: false },
+      { id: "demo-q-2", text: "Who do we call after hours?", asked: false },
+      { id: "demo-q-3", text: "Can we get the lab results sent to the whole care team?", asked: true }
+    ]
   };
 }
 

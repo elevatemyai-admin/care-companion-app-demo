@@ -70,12 +70,13 @@ export default function CareCompanion() {
   const [medLog, setMedLog] = useState([]);
   const [contacts, setContacts] = useState([]);
   const [appointments, setAppointments] = useState([]);
+  const [questions, setQuestions] = useState([]);
   const [viewAs, setViewAs] = useState("caregiver");
   const [reminder] = useState(todaysAffirmation);
 
   useEffect(() => {
     (async () => {
-      const [p, v, s, a, m, ml, c, ap] = await Promise.all([
+      const [p, v, s, a, m, ml, c, ap, qs] = await Promise.all([
         loadKey("profile", null),
         loadKey("vent-entries", []),
         loadKey("symptom-entries", []),
@@ -83,7 +84,8 @@ export default function CareCompanion() {
         loadKey("medications", []),
         loadKey("med-log", []),
         loadKey("contacts", []),
-        loadKey("appointments", [])
+        loadKey("appointments", []),
+        loadKey("questions", [])
       ]);
       setProfile(p);
       setVentEntries(v);
@@ -93,6 +95,7 @@ export default function CareCompanion() {
       setMedLog(ml);
       setContacts(c);
       setAppointments(ap);
+      setQuestions(qs);
       setReady(true);
     })();
   }, []);
@@ -122,6 +125,7 @@ export default function CareCompanion() {
       reminder={reminder}
       contacts={contacts} setContacts={setContacts}
       appointments={appointments} setAppointments={setAppointments}
+      questions={questions} setQuestions={setQuestions}
       viewAs={viewAs}
       switchView={(v) => { setViewAs(v); setTab(v === "helper" ? "symptoms" : "today"); window.scrollTo(0, 0); }}
     />
